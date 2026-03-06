@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberPro – Salon Management System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p:#7c3aed;--pd:#5b21b6;--pl:#ede9fe;
+  --sb:#1e1b4b;--sbt:#c4b5fd;
+  --bg:#f1f5f9;
+  --g100:#f3f4f6;--g200:#e5e7eb;--g400:#9ca3af;--g500:#6b7280;--g700:#374151;--g900:#111827;
+  --gn:#10b981;--yw:#f59e0b;--rd:#ef4444;--bl:#3b82f6;
+  --sh:0 1px 3px rgba(0,0,0,.1);--sh2:0 4px 16px rgba(0,0,0,.08);--rr:12px
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--g900);display:flex;min-height:100vh}
+.sb{width:250px;background:var(--sb);min-height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+.sb-logo{padding:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo h1{color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sb-logo p{color:var(--sbt);font-size:11px;margin-top:3px;opacity:.7}
+.nav-sec{padding:12px 8px;flex:1;overflow-y:auto}
+.nav-lbl{color:rgba(196,181,253,.4);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 10px 4px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--sbt);cursor:pointer;transition:all .2s;margin-bottom:2px;font-size:13.5px;font-weight:500;user-select:none}
+.ni:hover{background:rgba(255,255,255,.08);color:#fff}
+.ni.active{background:var(--p);color:#fff}
+.ni .ic{font-size:16px;width:20px;text-align:center}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);color:var(--sbt);font-size:11px;opacity:.7}
+.main{margin-left:250px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:#fff;padding:12px 24px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--sh)}
+.topbar-l{display:flex;align-items:center;gap:10px}
+.topbar-l h2{font-size:17px;font-weight:700}
+.topbar-l p{font-size:12px;color:var(--g500)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--p);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+.hmb{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--g700)}
+.content{padding:22px;flex:1}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border-radius:var(--rr);padding:20px;box-shadow:var(--sh2);border:1px solid var(--g100)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:var(--rr);padding:16px;box-shadow:var(--sh2);border:1px solid var(--g100);display:flex;align-items:center;gap:12px}
+.kpi-ic{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.kpi-info h3{font-size:21px;font-weight:700}.kpi-info p{font-size:12px;color:var(--g500);margin-top:1px}
+.kpi.pur .kpi-ic{background:#ede9fe}.kpi.grn .kpi-ic{background:#d1fae5}
+.kpi.blu .kpi-ic{background:#dbeafe}.kpi.ylw .kpi-ic{background:#fef3c7}.kpi.red .kpi-ic{background:#fee2e2}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.ch-card{background:#fff;border-radius:var(--rr);padding:18px;box-shadow:var(--sh2);border:1px solid var(--g100)}
+.ch-card h3{font-size:13.5px;font-weight:700;margin-bottom:13px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi.full{grid-column:1/-1}
+.fi label{font-size:12.5px;font-weight:600;color:var(--g700)}
+.fi input,.fi select,.fi textarea{padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13.5px;color:var(--g900);outline:none;transition:border-color .2s;background:#fff;font-family:inherit}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,58,237,.08)}
+.fi textarea{resize:vertical;min-height:72px}
+.btn{padding:9px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13.5px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:5px;font-family:inherit;white-space:nowrap}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--pd)}
+.btn-g{background:var(--gn);color:#fff}.btn-g:hover{background:#059669}
+.btn-r{background:var(--rd);color:#fff}.btn-r:hover{background:#dc2626}
+.btn-o{background:var(--g100);color:var(--g700)}.btn-o:hover{background:var(--g200)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--g200)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:#f9fafb}
+th{padding:10px 13px;text-align:left;font-weight:700;color:var(--g700);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--g200);white-space:nowrap}
+td{padding:11px 13px;border-bottom:1px solid var(--g100);color:var(--g700);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f9fafb}
+.bdg{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10.5px;font-weight:700;text-transform:uppercase}
+.bdg-pend{background:#fef3c7;color:#92400e}.bdg-conf{background:#d1fae5;color:#065f46}
+.bdg-comp{background:#dbeafe;color:#1e40af}.bdg-canc{background:#fee2e2;color:#991b1b}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.fbar input,.fbar select{padding:7px 11px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;outline:none;font-family:inherit;background:#fff}
+.fbar input:focus,.fbar select:focus{border-color:var(--p)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sh h3{font-size:14.5px;font-weight:700}
+.ph{margin-bottom:20px}.ph h2{font-size:19px;font-weight:700}.ph p{color:var(--g500);font-size:13px;margin-top:2px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px;margin-top:6px}
+.slot{padding:7px 4px;border-radius:7px;border:1.5px solid var(--g200);text-align:center;font-size:12px;cursor:pointer;transition:all .2s;background:#fff;font-family:inherit;font-weight:500}
+.slot:hover{border-color:var(--p);color:var(--p)}.slot.sel{background:var(--p);color:#fff;border-color:var(--p)}
+.slot.bkd{background:var(--g100);color:var(--g400);cursor:not-allowed;text-decoration:line-through}
+.mol{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.mol.active{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:24px;width:92%;max-width:460px;max-height:90vh;overflow-y:auto;animation:mIn .2s ease}
+@keyframes mIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mh h3{font-size:16px;font-weight:700}
+.mx{background:none;border:none;font-size:20px;cursor:pointer;color:var(--g500);line-height:1}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--g900);color:#fff;padding:12px 16px;border-radius:10px;font-size:13.5px;z-index:1000;display:none;animation:sUp .3s ease;max-width:300px;box-shadow:var(--sh2)}
+.toast.suc{background:var(--gn)}.toast.err{background:var(--rd)}.toast.show{display:block}
+@keyframes sUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.hero{background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;padding:24px;border-radius:14px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{content:'✂️';font-size:80px;position:absolute;right:16px;top:50%;transform:translateY(-50%);opacity:.1}
+.hero h2{font-size:22px;font-weight:700;margin-bottom:4px}.hero p{opacity:.7;font-size:13px}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.svc-card{border:2px solid var(--g200);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;user-select:none}
+.svc-card:hover{border-color:var(--p);background:var(--pl)}.svc-card.sel{border-color:var(--p);background:var(--pl)}
+.svc-card .sn{font-size:13px;font-weight:700}.svc-card .sp{font-size:11px;color:var(--g500);margin-top:1px}.svc-card .spr{font-size:14px;font-weight:800;color:var(--p);margin-top:3px}
+.success-box{text-align:center;padding:24px;display:none}
+.success-box .ck{font-size:60px;margin-bottom:10px}.success-box h2{font-size:22px;font-weight:700;color:var(--gn);margin-bottom:5px}
+.success-box p{color:var(--g500);margin-bottom:16px;font-size:13.5px}
+.no-data{text-align:center;padding:32px;color:var(--g400);font-size:13px}
+.no-data span{font-size:36px;display:block;margin-bottom:8px}
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.emp-card{background:#fff;border-radius:var(--rr);padding:16px;box-shadow:var(--sh2);border:1px solid var(--g100)}
+.emp-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--p),#a855f7);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;margin-bottom:8px}
+.emp-card h4{font-size:14px;font-weight:700}.emp-card .sub{font-size:12px;color:var(--g500);margin-top:2px}
+.emp-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.es{background:#f9fafb;border-radius:8px;padding:8px;text-align:center}
+.es span{display:block;font-size:16px;font-weight:700;color:var(--p)}.es p{font-size:10px;color:var(--g500);margin-top:1px}
+.pkbar{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.pk-track{flex:1;background:var(--g100);border-radius:4px;height:8px}
+.pk-fill{height:8px;border-radius:4px;background:var(--p);transition:width .5s}
+.tc-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--g100)}
+.tc-item:last-child{border-bottom:none}
+.rnk{width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rnk.g{background:var(--yw)}.rnk.s{background:var(--g400)}.rnk.b{background:#92400e}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90}
+.ovl.show{display:block}
+/* Loading overlay */
+.ld-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.ld-overlay.show{display:flex}
+.spin{width:36px;height:36px;border:4px solid var(--g200);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-overlay p{font-size:14px;color:var(--g700);font-weight:600}
+/* Sync badge */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--gn);display:inline-block;margin-left:5px}
+.sync-dot.loading{background:var(--yw);animation:pulse .8s ease infinite}
+.sync-dot.err{background:var(--rd)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* Config banner */
+.cfg-banner{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid var(--yw);border-radius:10px;padding:14px 16px;margin-bottom:18px;display:none}
+.cfg-banner.show{display:block}
+.cfg-banner p{font-size:13px;color:#92400e;font-weight:600}
+.cfg-banner small{font-size:12px;color:#78350f;display:block;margin-top:3px}
+@media(max-width:768px){
+  .sb{transform:translateX(-250px)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.ch-grid{grid-template-columns:1fr}.fg{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}.content{padding:14px}.hmb{display:block}
+  .svc-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================== -->
+<!--  ⚙️  STEP 1: PASTE YOUR APPS SCRIPT URL BELOW          -->
+<!-- ====================================================== -->
+<script>
+const CONFIG = {
+  SCRIPT_URL: 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE', // ← PASTE HERE
+  SALON_NAME: 'BarberPro Salon',
+  SALON_ADDRESS: 'Sector 12, Najafgarh, Delhi',
+  SALON_PHONE: '+91 98765 43210',
+  WHATSAPP: '919876543210',
+};
+</script>
+
+<!-- Loading Overlay -->
+<div class="ld-overlay" id="ldOverlay">
+  <div class="spin"></div>
+  <p id="ldMsg">Connecting to Google Sheets…</p>
+</div>
+
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <h1>✂️ BarberPro</h1>
+    <p>Salon Management System</p>
+  </div>
+  <nav class="nav-sec">
+    <div class="nav-lbl">Customer</div>
+    <div class="ni active" onclick="nav('booking',this)"><span class="ic">📅</span>Book Appointment</div>
+    <div class="nav-lbl" style="margin-top:8px">Owner Panel</div>
+    <div class="ni" onclick="nav('dashboard',this)"><span class="ic">🗂️</span>Appointments</div>
+    <div class="ni" onclick="nav('analytics',this)"><span class="ic">📊</span>Analytics</div>
+    <div class="ni" onclick="nav('employees',this)"><span class="ic">👥</span>Employees</div>
+    <div class="ni" onclick="nav('sales',this)"><span class="ic">💰</span>Sales</div>
+  </nav>
+  <div class="sb-foot">BarberPro v2.0 • Google Sheets<span class="sync-dot" id="syncDot"></span></div>
+</aside>
+<div class="ovl" id="ovl" onclick="closeSB()"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-l">
+      <button class="hmb" onclick="toggleSB()">☰</button>
+      <div><h2 id="pgTitle">Book Appointment</h2><p id="pgSub">Schedule your grooming session</p></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-o btn-sm" onclick="refreshAll()" title="Sync with Sheets">🔄 Sync</button>
+      <span style="font-size:12px;color:var(--g500)" id="dtStr"></span>
+      <div class="av">OW</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- CONFIG BANNER -->
+    <div class="cfg-banner" id="cfgBanner">
+      <p>⚠️ Google Sheets not connected — Running in Demo Mode</p>
+      <small>Open this file, find CONFIG at the top, and paste your Apps Script Web App URL in SCRIPT_URL. Data will save to localStorage until connected.</small>
+    </div>
+
+    <!-- ===== BOOKING ===== -->
+    <div class="page active" id="page-booking">
+      <div class="hero">
+        <h2>Book Your Appointment</h2>
+        <p>Choose a service, pick a time — we'll take care of the rest.</p>
+      </div>
+      <div class="card" id="bFormCard">
+        <div class="sh"><h3>📋 Appointment Details</h3><span id="bPriceTag" style="font-size:13px;color:var(--p);font-weight:700"></span></div>
+        <div style="margin-bottom:14px">
+          <label class="fi" style="gap:5px"><span style="font-size:12.5px;font-weight:600;color:var(--g700)">Choose Service *</span></label>
+          <div class="svc-grid" id="svcGrid">
+            <div class="svc-card" onclick="selSvc(this,'Haircut',300)"><div>💇</div><div class="sn">Haircut</div><div class="sp">Classic cut</div><div class="spr">₹300</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Beard Trim',150)"><div>🧔</div><div class="sn">Beard Trim</div><div class="sp">Shape & define</div><div class="spr">₹150</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Hair Color',800)"><div>🎨</div><div class="sn">Hair Color</div><div class="sp">Full color</div><div class="spr">₹800</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Facial',500)"><div>✨</div><div class="sn">Facial</div><div class="sp">Deep cleanse</div><div class="spr">₹500</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Hair Wash',200)"><div>🚿</div><div class="sn">Hair Wash</div><div class="sp">Shampoo & care</div><div class="spr">₹200</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Shave',100)"><div>🪒</div><div class="sn">Shave</div><div class="sp">Smooth finish</div><div class="spr">₹100</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Head Massage',250)"><div>💆</div><div class="sn">Head Massage</div><div class="sp">Relaxing therapy</div><div class="spr">₹250</div></div>
+            <div class="svc-card" onclick="selSvc(this,'Full Package',1200)"><div>🌟</div><div class="sn">Full Package</div><div class="sp">All-in-one combo</div><div class="spr">₹1200</div></div>
+          </div>
+          <input type="hidden" id="bSvc"><input type="hidden" id="bPrice">
+        </div>
+        <div class="fg">
+          <div class="fi"><label>Customer Name *</label><input id="bName" placeholder="Full name" required></div>
+          <div class="fi"><label>Phone Number *</label><input id="bPhone" type="tel" placeholder="+91 98765 43210" required></div>
+          <div class="fi"><label>Email (Optional)</label><input id="bEmail" type="email" placeholder="you@email.com"></div>
+          <div class="fi"><label>Barber Preference</label><select id="bBarber"><option value="No Preference">— No Preference —</option></select></div>
+          <div class="fi"><label>Appointment Date *</label><input id="bDate" type="date" required onchange="loadSlots()"></div>
+          <div class="fi"><label>Payment Mode</label>
+            <select id="bPay"><option value="Cash">💵 Cash</option><option value="UPI">📱 UPI</option><option value="Card">💳 Card</option></select>
+          </div>
+          <div class="fi full"><label>Notes / Special Requests</label><textarea id="bNotes" placeholder="Any specific requests…"></textarea></div>
+          <div class="fi full">
+            <label>Select Time Slot *</label>
+            <div class="slots" id="slotBox"><p style="color:var(--g400);font-size:13px">Pick a date first</p></div>
+            <input type="hidden" id="bSlot">
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-p" style="padding:11px 24px" onclick="submitBooking()">📅 Confirm Booking</button>
+          <button class="btn btn-o" onclick="resetBook()">↺ Reset</button>
+        </div>
+      </div>
+      <div class="success-box" id="bSuccess">
+        <div class="ck">✅</div>
+        <h2>Booking Confirmed!</h2>
+        <p id="bSuccessMsg"></p>
+        <div class="card" id="bSuccessCard" style="text-align:left;margin:14px 0"></div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-p" onclick="waShare()">💬 WhatsApp</button>
+          <button class="btn btn-o" onclick="resetBook()">📅 Book Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page" id="page-dashboard">
+      <div class="ph"><h2>Appointment Manager</h2><p>All bookings from Google Sheets — live</p></div>
+      <div class="kpi-grid" id="dKPI"></div>
+      <div class="card">
+        <div class="sh"><h3>All Appointments</h3>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-o btn-sm" onclick="exportCSV()">⬇️ CSV</button>
+            <button class="btn btn-p btn-sm" onclick="refreshAll()">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="fbar">
+          <input id="srch" placeholder="🔍 Name / phone…" oninput="renderAppts()">
+          <input type="date" id="fDate" onchange="renderAppts()">
+          <select id="fStat" onchange="renderAppts()">
+            <option value="">All Status</option>
+            <option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option>
+          </select>
+          <button class="btn btn-o btn-sm" onclick="clrF()">✕ Clear</button>
+        </div>
+        <div class="tbl-wrap" id="apptTbl"></div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="page" id="page-analytics">
+      <div class="ph"><h2>Business Analytics</h2><p>Real-time insights from your Sheets data</p></div>
+      <div class="kpi-grid" id="aKPI"></div>
+      <div class="ch-grid">
+        <div class="ch-card"><h3>📊 Appointment Status</h3><canvas id="cStat" height="200"></canvas></div>
+        <div class="ch-card"><h3>🌟 Popular Services</h3><canvas id="cSvc" height="200"></canvas></div>
+        <div class="ch-card"><h3>📈 Daily Revenue (7 Days)</h3><canvas id="cRev" height="200"></canvas></div>
+        <div class="ch-card"><h3>👨‍💼 Barber Revenue</h3><canvas id="cBrb" height="200"></canvas></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="ch-card"><h3>📅 Monthly Trend (6 Months)</h3><canvas id="cMon" height="150"></canvas></div>
+        <div class="ch-card"><h3>⏰ Peak Hours</h3><div id="peakDiv"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="ch-card"><h3>🏆 Top Customers</h3><div id="topCDiv"></div></div>
+        <div class="ch-card"><h3>💡 Revenue Forecast</h3><div id="fcastDiv"></div></div>
+      </div>
+    </div>
+
+    <!-- ===== EMPLOYEES ===== -->
+    <div class="page" id="page-employees">
+      <div class="ph"><h2>Employee Management</h2><p>Manage your barber team</p></div>
+      <div class="sh"><div></div><button class="btn btn-p" onclick="openMod('empMod')">➕ Add Barber</button></div>
+      <div class="emp-grid" id="empGrid"></div>
+      <div class="card" style="margin-top:18px">
+        <h3 style="font-size:14.5px;font-weight:700;margin-bottom:14px">📋 Performance Table</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Specialty</th><th>Appointments</th><th>Completed</th><th>Revenue</th><th>Del</th></tr></thead>
+          <tbody id="empTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== SALES ===== -->
+    <div class="page" id="page-sales">
+      <div class="ph"><h2>Sales Management</h2><p>Revenue tracking & payment records</p></div>
+      <div class="kpi-grid" id="sKPI"></div>
+      <div class="card">
+        <div class="sh"><h3>➕ Record Manual Sale</h3></div>
+        <div class="fg" style="max-width:640px">
+          <div class="fi"><label>Service</label>
+            <select id="sSvc">
+              <option>Haircut</option><option>Beard Trim</option><option>Hair Color</option>
+              <option>Facial</option><option>Hair Wash</option><option>Shave</option>
+              <option>Head Massage</option><option>Full Package</option>
+            </select>
+          </div>
+          <div class="fi"><label>Price (₹)</label><input type="number" id="sPrc" placeholder="Amount"></div>
+          <div class="fi"><label>Barber</label><select id="sEmp"></select></div>
+          <div class="fi"><label>Payment Mode</label>
+            <select id="sPay"><option value="Cash">💵 Cash</option><option value="UPI">📱 UPI</option><option value="Card">💳 Card</option></select>
+          </div>
+        </div>
+        <button class="btn btn-g" style="margin-top:14px" onclick="addSale()">✅ Add Sale Record</button>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="sh"><h3>💳 Sales Records</h3>
+          <div style="display:flex;gap:7px">
+            <input type="date" id="sfD" onchange="renderSales()" style="padding:6px 10px;border:1.5px solid var(--g200);border-radius:7px;font-size:12.5px">
+            <select id="sfB" onchange="renderSales()" style="padding:6px 10px;border:1.5px solid var(--g200);border-radius:7px;font-size:12.5px"></select>
+            <button class="btn btn-o btn-sm" onclick="clrSF()">Clear</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>#</th><th>Service</th><th>Barber</th><th>Date</th><th>Payment</th><th>Amount</th><th>Del</th></tr></thead>
+          <tbody id="salesTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- EDIT MODAL -->
+<div class="mol" id="editMod">
+  <div class="mbox">
+    <div class="mh"><h3>✏️ Edit Appointment</h3><button class="mx" onclick="closeMod('editMod')">✕</button></div>
+    <input type="hidden" id="eId">
+    <div class="fg">
+      <div class="fi"><label>Name</label><input id="eName"></div>
+      <div class="fi"><label>Phone</label><input id="ePhone"></div>
+      <div class="fi"><label>Service</label>
+        <select id="eSvc"><option>Haircut</option><option>Beard Trim</option><option>Hair Color</option><option>Facial</option><option>Hair Wash</option><option>Shave</option><option>Head Massage</option><option>Full Package</option></select>
+      </div>
+      <div class="fi"><label>Status</label>
+        <select id="eStat"><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select>
+      </div>
+      <div class="fi"><label>Assign Barber</label><select id="eBarber"></select></div>
+      <div class="fi"><label>Date</label><input type="date" id="eDate"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="saveEdit()">💾 Save</button>
+      <button class="btn btn-o" onclick="closeMod('editMod')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALE MODAL -->
+<div class="mol" id="saleMod">
+  <div class="mbox">
+    <div class="mh"><h3>💰 Record Sale</h3><button class="mx" onclick="closeMod('saleMod')">✕</button></div>
+    <input type="hidden" id="saleAId">
+    <div class="fg">
+      <div class="fi full"><label>Service</label><input id="saleSvc" readonly style="background:var(--g100)"></div>
+      <div class="fi"><label>Price (₹)</label><input type="number" id="salePrc"></div>
+      <div class="fi"><label>Payment</label>
+        <select id="salePayMode"><option value="Cash">💵 Cash</option><option value="UPI">📱 UPI</option><option value="Card">💳 Card</option></select>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-g" onclick="doSale()">✅ Complete & Record</button>
+      <button class="btn btn-o" onclick="closeMod('saleMod')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMP MODAL -->
+<div class="mol" id="empMod">
+  <div class="mbox">
+    <div class="mh"><h3>➕ Add Barber</h3><button class="mx" onclick="closeMod('empMod')">✕</button></div>
+    <div class="fg">
+      <div class="fi"><label>Name *</label><input id="empN" placeholder="Full name"></div>
+      <div class="fi"><label>Phone *</label><input id="empP" placeholder="+91 98765 43210"></div>
+      <div class="fi full"><label>Specialty</label><input id="empS" placeholder="e.g. Hair Color, Beard Trim"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="saveEmp()">✅ Add Barber</button>
+      <button class="btn btn-o" onclick="closeMod('empMod')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let DB = { appointments: [], employees: [], sales: [] };
+let isConnected = false;
+
+const SVC_PRICES = {Haircut:300,'Beard Trim':150,'Hair Color':800,Facial:500,'Hair Wash':200,Shave:100,'Head Massage':250,'Full Package':1200};
+const SLOTS = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','12:00 PM','12:30 PM',
+  '01:00 PM','01:30 PM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','04:30 PM',
+  '05:00 PM','05:30 PM','06:00 PM','06:30 PM','07:00 PM','07:30 PM'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pgMeta = {
+  booking:['Book Appointment','Schedule your grooming session'],
+  dashboard:['Appointment Manager','Manage all customer appointments'],
+  analytics:['Business Analytics','Performance insights & trends'],
+  employees:['Employee Management','Manage your barber team'],
+  sales:['Sales Management','Revenue & payment records']
+};
+
+const chts = {};
+const gid  = ()=>'id'+Date.now()+Math.random().toString(36).substr(2,5);
+const today = ()=>new Date().toISOString().split('T')[0];
+const fmtD  = d=>{if(!d)return'';const[y,m,da]=d.split('-');return`${da} ${MN[+m-1]} ${y}`};
+const saveLocal = ()=>{ localStorage.setItem('bp_db',JSON.stringify(DB)); };
+const loadLocal = ()=>{ const d=localStorage.getItem('bp_db'); if(d) DB=JSON.parse(d); };
+
+// ── API HELPERS ────────────────────────────────────────────
+const hasURL = ()=> CONFIG.SCRIPT_URL && !CONFIG.SCRIPT_URL.includes('YOUR_APPS');
+
+async function apiGet(action, params={}) {
+  if (!hasURL()) return null;
+  const qs = new URLSearchParams({action,...params});
+  try {
+    const r = await fetch(`${CONFIG.SCRIPT_URL}?${qs}`);
+    return await r.json();
+  } catch(e) { console.error('GET error', e); return null; }
+}
+
+async function apiPost(data) {
+  if (!hasURL()) return null;
+  try {
+    const r = await fetch(CONFIG.SCRIPT_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain'}, // avoids CORS preflight
+      body: JSON.stringify(data)
+    });
+    return await r.json();
+  } catch(e) { console.error('POST error', e); return null; }
+}
+
+// ── INIT ────────────────────────────────────────────────────
+async function init() {
+  const d = new Date();
+  document.getElementById('dtStr').textContent =
+    `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`;
+  document.getElementById('bDate').min = today();
+
+  if (!hasURL()) {
+    document.getElementById('cfgBanner').classList.add('show');
+    setSyncDot('err');
+    loadLocal();
+    if (!DB.employees.length) seedDemo();
+    fillBarbers();
+    return;
+  }
+
+  await refreshAll();
+}
+
+async function refreshAll() {
+  setSyncDot('loading');
+  showLoader('Syncing with Google Sheets…');
+  const res = await apiGet('getAll');
+  hideLoader();
+
+  if (res && res.ok) {
+    DB = { appointments: res.appointments||[], employees: res.employees||[], sales: res.sales||[] };
+    saveLocal();
+    isConnected = true;
+    setSyncDot('ok');
+    document.getElementById('cfgBanner').classList.remove('show');
+  } else {
+    loadLocal();
+    if (!DB.employees.length) seedDemo();
+    setSyncDot('err');
+    toast('⚠️ Could not reach Sheets — using local data','');
+  }
+
+  fillBarbers();
+  const curPage = document.querySelector('.page.active')?.id.replace('page-','');
+  if (curPage === 'dashboard') renderDash();
+  if (curPage === 'analytics') renderAnalytics();
+  if (curPage === 'employees') renderEmps();
+  if (curPage === 'sales') renderSalesPage();
+}
+
+function seedDemo() {
+  DB.employees = [
+    {ID:'e1',Name:'Raj Kumar',Phone:'9876543210',Specialty:'Haircut, Beard Trim',CreatedAt:new Date().toISOString()},
+    {ID:'e2',Name:'Amit Singh',Phone:'9876543211',Specialty:'Hair Color, Facial',CreatedAt:new Date().toISOString()},
+    {ID:'e3',Name:'Suresh Patel',Phone:'9876543212',Specialty:'Head Massage, Full Package',CreatedAt:new Date().toISOString()},
+  ];
+  const t=today(), y=new Date(Date.now()-86400000).toISOString().split('T')[0];
+  DB.appointments = [
+    {ID:'a1',Name:'Rohan Sharma',Phone:'9876501234',Email:'',Service:'Haircut',Price:'300',Barber:'Raj Kumar',Date:t,Slot:'10:00 AM',Notes:'',Payment:'Cash',Status:'Confirmed',CreatedAt:new Date().toISOString()},
+    {ID:'a2',Name:'Vikram Mehta',Phone:'9876502345',Email:'',Service:'Beard Trim',Price:'150',Barber:'Amit Singh',Date:t,Slot:'11:00 AM',Notes:'',Payment:'UPI',Status:'Pending',CreatedAt:new Date().toISOString()},
+    {ID:'a3',Name:'Priya Patel',Phone:'9876503456',Email:'',Service:'Facial',Price:'500',Barber:'Suresh Patel',Date:t,Slot:'02:00 PM',Notes:'',Payment:'UPI',Status:'Completed',CreatedAt:new Date().toISOString()},
+    {ID:'a4',Name:'Arjun Reddy',Phone:'9876504567',Email:'',Service:'Hair Color',Price:'800',Barber:'Amit Singh',Date:y,Slot:'03:00 PM',Notes:'',Payment:'Card',Status:'Completed',CreatedAt:new Date().toISOString()},
+    {ID:'a5',Name:'Deepak Nair',Phone:'9876505678',Email:'',Service:'Haircut',Price:'300',Barber:'Raj Kumar',Date:y,Slot:'04:00 PM',Notes:'',Payment:'Cash',Status:'Completed',CreatedAt:new Date().toISOString()},
+  ];
+  DB.sales = [
+    {ID:'s1',AppointmentID:'a3',Service:'Facial',Price:'500',Barber:'Suresh Patel',Date:t,Payment:'UPI',CreatedAt:new Date().toISOString()},
+    {ID:'s2',AppointmentID:'a4',Service:'Hair Color',Price:'800',Barber:'Amit Singh',Date:y,Payment:'Card',CreatedAt:new Date().toISOString()},
+    {ID:'s3',AppointmentID:'a5',Service:'Haircut',Price:'300',Barber:'Raj Kumar',Date:y,Payment:'Cash',CreatedAt:new Date().toISOString()},
+  ];
+  saveLocal();
+}
+
+// ── NAV ────────────────────────────────────────────────────
+function nav(pg, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  el&&el.classList.add('active');
+  const[t,s]=pgMeta[pg];
+  document.getElementById('pgTitle').textContent=t;
+  document.getElementById('pgSub').textContent=s;
+  if(pg==='dashboard') renderDash();
+  if(pg==='analytics') renderAnalytics();
+  if(pg==='employees') renderEmps();
+  if(pg==='sales')     renderSalesPage();
+  closeSB();
+}
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('ovl').classList.toggle('show');}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('ovl').classList.remove('show');}
+function openMod(id){document.getElementById(id).classList.add('active');}
+function closeMod(id){document.getElementById(id).classList.remove('active');}
+function showLoader(msg='Loading…'){const o=document.getElementById('ldOverlay');document.getElementById('ldMsg').textContent=msg;o.classList.add('show');}
+function hideLoader(){document.getElementById('ldOverlay').classList.remove('show');}
+function setSyncDot(st){const d=document.getElementById('syncDot');d.className='sync-dot'+(st==='loading'?' loading':st==='err'?' err':'');}
+function toast(msg,t=''){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(t==='ok'?' suc':t==='err'?' err':'');setTimeout(()=>el.className='toast',3200);}
+
+function fillBarbers() {
+  ['bBarber','eBarber','sEmp','sfB'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const prev=el.value;
+    let opts='';
+    if(id==='bBarber') opts='<option value="No Preference">— No Preference —</option>';
+    else if(id==='sfB') opts='<option value="">All Barbers</option>';
+    else opts='<option value="">— Select Barber —</option>';
+    opts+=DB.employees.map(e=>`<option value="${e.Name}">${e.Name}</option>`).join('');
+    el.innerHTML=opts;
+    if(prev) el.value=prev;
+  });
+}
+
+// ── BOOKING ────────────────────────────────────────────────
+function selSvc(el, svc, price) {
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('bSvc').value=svc;
+  document.getElementById('bPrice').value=price;
+  document.getElementById('bPriceTag').textContent=`Estimated: ₹${price}`;
+}
+
+async function loadSlots() {
+  const date = document.getElementById('bDate').value;
+  const box  = document.getElementById('slotBox');
+  if (!date) return;
+  document.getElementById('bSlot').value='';
+  box.innerHTML='<p style="color:var(--g400);font-size:13px">⏳ Checking availability…</p>';
+
+  let booked = [];
+  if (hasURL()) {
+    const r = await apiGet('getSlots',{date});
+    if (r && r.ok) booked = r.booked||[];
+  } else {
+    booked = DB.appointments.filter(a=>a.Date===date&&a.Status!=='Cancelled').map(a=>a.Slot);
+  }
+
+  box.innerHTML = SLOTS.map(s=>{
+    const bk=booked.includes(s);
+    return`<button type="button" class="slot${bk?' bkd':''}" ${bk?'disabled':''} onclick="pickSlot('${s}',this)">${s}</button>`;
+  }).join('');
+}
+
+function pickSlot(s,el){
+  document.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('bSlot').value=s;
+}
+
+async function submitBooking() {
+  const svc=document.getElementById('bSvc').value;
+  const nm =document.getElementById('bName').value.trim();
+  const ph =document.getElementById('bPhone').value.trim();
+  const dt =document.getElementById('bDate').value;
+  const sl =document.getElementById('bSlot').value;
+  if (!svc) { toast('⚠️ Select a service','err'); return; }
+  if (!nm||!ph) { toast('⚠️ Name and phone required','err'); return; }
+  if (!dt||!sl) { toast('⚠️ Pick a date and time slot','err'); return; }
+
+  // Double-booking guard
+  const clash = DB.appointments.find(a=>a.Date===dt&&a.Slot===sl&&a.Status!=='Cancelled');
+  if (clash) { toast('⚠️ This slot is already booked!','err'); return; }
+
+  const appt = {
+    action:'addAppointment',
+    id:gid(), name:nm, phone:ph,
+    email:document.getElementById('bEmail').value,
+    service:svc, price:String(SVC_PRICES[svc]||0),
+    barber:document.getElementById('bBarber').value||'No Preference',
+    date:dt, slot:sl,
+    notes:document.getElementById('bNotes').value,
+    payment:document.getElementById('bPay').value,
+    createdAt:new Date().toISOString()
+  };
+
+  showLoader('Saving your booking…');
+  const res = await apiPost(appt);
+  hideLoader();
+
+  if (res && !res.ok) { toast('❌ Save failed. Try again.','err'); return; }
+
+  // Update local state
+  DB.appointments.push({ID:appt.id,Name:appt.name,Phone:appt.phone,Email:appt.email,
+    Service:appt.service,Price:appt.price,Barber:appt.barber,Date:appt.date,
+    Slot:appt.slot,Notes:appt.notes,Payment:appt.payment,Status:'Pending',CreatedAt:appt.createdAt});
+  saveLocal();
+
+  showBookSuccess(appt);
+}
+
+function showBookSuccess(a) {
+  document.getElementById('bFormCard').style.display='none';
+  document.getElementById('bSuccess').style.display='block';
+  document.getElementById('bSuccessMsg').textContent=`Thank you, ${a.name}! Appointment on ${fmtD(a.date)} at ${a.slot}.`;
+  document.getElementById('bSuccessCard').innerHTML=`<table style="width:100%;font-size:13px;border-collapse:collapse">
+    ${[['🙋 Name',a.name],['📞 Phone',a.phone],['💇 Service',a.service],['📅 Date',fmtD(a.date)],['⏰ Time',a.slot],['👨‍💼 Barber',a.barber],['💰 Amount',`₹${a.price} (${a.payment})`],['📋 Status','<span class="bdg bdg-pend">Pending</span>']]
+    .map(([k,v])=>`<tr><td style="padding:7px 0;color:var(--g500);width:40%">${k}</td><td style="font-weight:600">${v}</td></tr>`).join('')}
+  </table>`;
+  window.lastBooking=a;
+}
+
+function waShare() {
+  const a=window.lastBooking; if(!a)return;
+  const msg=encodeURIComponent(`Hi ${CONFIG.SALON_NAME}! 🙏\nNew Booking:\n💇 *${a.service}*\n📅 ${fmtD(a.date)} at ${a.slot}\n👤 ${a.name} | 📞 ${a.phone}`);
+  window.open(`https://wa.me/${CONFIG.WHATSAPP}?text=${msg}`,'_blank');
+}
+
+function resetBook() {
+  document.getElementById('bFormCard').style.display='';
+  document.getElementById('bSuccess').style.display='none';
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('bSvc').value='';document.getElementById('bPrice').value='';
+  document.getElementById('bName').value='';document.getElementById('bPhone').value='';
+  document.getElementById('bEmail').value='';document.getElementById('bNotes').value='';
+  document.getElementById('bDate').value='';document.getElementById('bSlot').value='';
+  document.getElementById('bPriceTag').textContent='';
+  document.getElementById('slotBox').innerHTML='<p style="color:var(--g400);font-size:13px">Pick a date first</p>';
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+function renderDash() {
+  const t=today();
+  const tA=DB.appointments.filter(a=>a.Date===t).length;
+  const pend=DB.appointments.filter(a=>a.Status==='Pending').length;
+  const conf=DB.appointments.filter(a=>a.Status==='Confirmed').length;
+  document.getElementById('dKPI').innerHTML=`
+    <div class="kpi pur"><div class="kpi-ic">📋</div><div class="kpi-info"><h3>${DB.appointments.length}</h3><p>Total</p></div></div>
+    <div class="kpi blu"><div class="kpi-ic">📅</div><div class="kpi-info"><h3>${tA}</h3><p>Today</p></div></div>
+    <div class="kpi ylw"><div class="kpi-ic">⏳</div><div class="kpi-info"><h3>${pend}</h3><p>Pending</p></div></div>
+    <div class="kpi grn"><div class="kpi-ic">✅</div><div class="kpi-info"><h3>${conf}</h3><p>Confirmed</p></div></div>`;
+  renderAppts();
+}
+
+function getFiltered() {
+  const s=(document.getElementById('srch')?.value||'').toLowerCase();
+  const fd=document.getElementById('fDate')?.value||'';
+  const fs=document.getElementById('fStat')?.value||'';
+  return [...DB.appointments].filter(a=>{
+    return (!s||(a.Name||'').toLowerCase().includes(s)||(a.Phone||'').includes(s))
+        && (!fd||a.Date===fd) && (!fs||a.Status===fs);
+  }).sort((a,b)=>new Date(b.CreatedAt)-new Date(a.CreatedAt));
+}
+
+function renderAppts() {
+  const fl=getFiltered();
+  const c=document.getElementById('apptTbl');
+  if (!fl.length){c.innerHTML='<div class="no-data"><span>📋</span>No appointments found</div>';return;}
+  c.innerHTML=`<table><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Service</th><th>Date</th><th>Slot</th><th>Barber</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${fl.map((a,i)=>`<tr>
+    <td>${i+1}</td><td><strong>${a.Name}</strong></td><td>${a.Phone}</td><td>${a.Service}</td>
+    <td style="white-space:nowrap">${fmtD(a.Date)}</td><td style="white-space:nowrap">${a.Slot}</td><td>${a.Barber}</td>
+    <td><span class="bdg bdg-${(a.Status||'').toLowerCase()}">${a.Status}</span></td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn btn-o btn-sm" onclick="editAppt('${a.ID}')">✏️</button>
+      ${a.Status!=='Completed'&&a.Status!=='Cancelled'?`<button class="btn btn-g btn-sm" onclick="openSaleMod('${a.ID}')">💰</button>`:''}
+      <button class="btn btn-r btn-sm" onclick="delAppt('${a.ID}')">🗑️</button>
+    </div></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function clrF(){document.getElementById('srch').value='';document.getElementById('fDate').value='';document.getElementById('fStat').value='';renderAppts();}
+
+function editAppt(id) {
+  const a=DB.appointments.find(x=>x.ID===id);if(!a)return;
+  document.getElementById('eId').value=id;
+  document.getElementById('eName').value=a.Name;
+  document.getElementById('ePhone').value=a.Phone;
+  document.getElementById('eSvc').value=a.Service;
+  document.getElementById('eStat').value=a.Status;
+  document.getElementById('eDate').value=a.Date;
+  fillBarbers();
+  setTimeout(()=>document.getElementById('eBarber').value=a.Barber,30);
+  openMod('editMod');
+}
+
+async function saveEdit() {
+  const id=document.getElementById('eId').value;
+  const updates={
+    action:'updateAppointment', id,
+    name:document.getElementById('eName').value,
+    phone:document.getElementById('ePhone').value,
+    service:document.getElementById('eSvc').value,
+    status:document.getElementById('eStat').value,
+    barber:document.getElementById('eBarber').value,
+    date:document.getElementById('eDate').value,
+  };
+  // Update local
+  const idx=DB.appointments.findIndex(a=>a.ID===id);
+  if(idx>=0) DB.appointments[idx]={...DB.appointments[idx],Name:updates.name,Phone:updates.phone,Service:updates.service,Status:updates.status,Barber:updates.barber,Date:updates.date};
+  saveLocal();
+  closeMod('editMod');renderAppts();toast('✅ Updated','ok');
+  apiPost(updates); // async, fire & forget
+}
+
+async function delAppt(id) {
+  if(!confirm('Delete this appointment?')) return;
+  DB.appointments=DB.appointments.filter(a=>a.ID!==id);
+  saveLocal();renderDash();toast('🗑️ Deleted');
+  apiPost({action:'deleteAppointment',id});
+}
+
+function openSaleMod(id) {
+  const a=DB.appointments.find(x=>x.ID===id);if(!a)return;
+  document.getElementById('saleAId').value=id;
+  document.getElementById('saleSvc').value=a.Service;
+  document.getElementById('salePrc').value=SVC_PRICES[a.Service]||a.Price||'';
+  openMod('saleMod');
+}
+
+async function doSale() {
+  const id=document.getElementById('saleAId').value;
+  const price=parseFloat(document.getElementById('salePrc').value);
+  const pay=document.getElementById('salePayMode').value;
+  const idx=DB.appointments.findIndex(a=>a.ID===id);
+  if(idx<0||isNaN(price)||price<=0){toast('⚠️ Enter valid price','err');return;}
+  const a=DB.appointments[idx];
+  const sale={action:'addSale',id:gid(),aid:id,service:a.Service,price,barber:a.Barber,date:a.Date,payment:pay,createdAt:new Date().toISOString()};
+  DB.appointments[idx].Status='Completed';
+  DB.sales.push({ID:sale.id,AppointmentID:id,Service:a.Service,Price:String(price),Barber:a.Barber,Date:a.Date,Payment:pay,CreatedAt:sale.createdAt});
+  saveLocal();closeMod('saleMod');renderDash();toast('💰 Sale recorded!','ok');
+  apiPost(sale);
+}
+
+function exportCSV(){
+  const fl=getFiltered();
+  const rows=['Name,Phone,Service,Date,Slot,Barber,Status,Payment',...fl.map(a=>`${a.Name},${a.Phone},${a.Service},${a.Date},${a.Slot},${a.Barber},${a.Status},${a.Payment||''}`).join('\n').split('\n')].join('\n');
+  const b=new Blob([rows],{type:'text/csv'});const u=URL.createObjectURL(b);
+  Object.assign(document.createElement('a'),{href:u,download:'appointments.csv'}).click();URL.revokeObjectURL(u);
+}
+
+// ── ANALYTICS ──────────────────────────────────────────────
+function dch(id){if(chts[id]){chts[id].destroy();delete chts[id];}}
+
+function renderAnalytics() {
+  const t=today(),tm=t.substr(0,7);
+  const tR=DB.sales.filter(s=>s.Date===t).reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  const mR=DB.sales.filter(s=>s.Date.startsWith(tm)).reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  const totR=DB.sales.reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  const uniq=new Set(DB.appointments.map(a=>a.Phone)).size;
+  document.getElementById('aKPI').innerHTML=`
+    <div class="kpi pur"><div class="kpi-ic">📅</div><div class="kpi-info"><h3>${DB.appointments.filter(a=>a.Date===t).length}</h3><p>Today Appts</p></div></div>
+    <div class="kpi grn"><div class="kpi-ic">💵</div><div class="kpi-info"><h3>₹${tR}</h3><p>Today Revenue</p></div></div>
+    <div class="kpi blu"><div class="kpi-ic">📈</div><div class="kpi-info"><h3>₹${mR}</h3><p>Monthly Revenue</p></div></div>
+    <div class="kpi ylw"><div class="kpi-ic">💎</div><div class="kpi-info"><h3>₹${totR}</h3><p>Total Revenue</p></div></div>
+    <div class="kpi red"><div class="kpi-ic">👥</div><div class="kpi-info"><h3>${uniq}</h3><p>Customers</p></div></div>`;
+
+  dch('cStat');
+  const sc={Pending:0,Confirmed:0,Completed:0,Cancelled:0};
+  DB.appointments.forEach(a=>sc[a.Status]=(sc[a.Status]||0)+1);
+  chts.cStat=new Chart(document.getElementById('cStat'),{type:'doughnut',data:{labels:Object.keys(sc),datasets:[{data:Object.values(sc),backgroundColor:['#f59e0b','#10b981','#3b82f6','#ef4444'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}},cutout:'62%',maintainAspectRatio:true}});
+
+  dch('cSvc');
+  const sv={};DB.appointments.forEach(a=>sv[a.Service]=(sv[a.Service]||0)+1);
+  chts.cSvc=new Chart(document.getElementById('cSvc'),{type:'bar',data:{labels:Object.keys(sv),datasets:[{label:'Bookings',data:Object.values(sv),backgroundColor:'rgba(124,58,237,.75)',borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}},maintainAspectRatio:true}});
+
+  dch('cRev');
+  const d7=Array.from({length:7},(_,i)=>{const d=new Date(Date.now()-(6-i)*86400000);return d.toISOString().split('T')[0];});
+  chts.cRev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:d7.map(d=>{const[,m,da]=d.split('-');return`${da}/${m}`;}),datasets:[{label:'Revenue ₹',data:d7.map(d=>DB.sales.filter(s=>s.Date===d).reduce((a,s)=>a+parseFloat(s.Price||0),0)),borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.1)',fill:true,tension:0.4,pointBackgroundColor:'#7c3aed',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}},maintainAspectRatio:true}});
+
+  dch('cBrb');
+  chts.cBrb=new Chart(document.getElementById('cBrb'),{type:'bar',data:{labels:DB.employees.map(e=>e.Name),datasets:[{label:'Revenue ₹',data:DB.employees.map(e=>DB.sales.filter(s=>s.Barber===e.Name).reduce((a,s)=>a+parseFloat(s.Price||0),0)),backgroundColor:['rgba(124,58,237,.8)','rgba(168,85,247,.8)','rgba(99,102,241,.8)'],borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}},indexAxis:'y',maintainAspectRatio:true}});
+
+  dch('cMon');
+  const mos=Array.from({length:6},(_,i)=>{const d=new Date();d.setMonth(d.getMonth()-(5-i));return d.toISOString().substr(0,7);});
+  chts.cMon=new Chart(document.getElementById('cMon'),{type:'bar',data:{labels:mos.map(m=>{const[y,mo]=m.split('-');return MN[+mo-1]+' '+y;}),datasets:[{label:'Appts',data:mos.map(m=>DB.appointments.filter(a=>a.Date.startsWith(m)).length),backgroundColor:'rgba(124,58,237,.65)',borderRadius:4},{label:'Revenue ₹',data:mos.map(m=>DB.sales.filter(s=>s.Date.startsWith(m)).reduce((a,s)=>a+parseFloat(s.Price||0),0)),backgroundColor:'rgba(16,185,129,.65)',borderRadius:4}]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}},maintainAspectRatio:true}});
+
+  const hc={};SLOTS.forEach(s=>{const h=s.split(':')[0];hc[h]=hc[h]||0;});
+  DB.appointments.forEach(a=>{const h=(a.Slot||'').split(':')[0];if(h) hc[h]=(hc[h]||0)+1;});
+  const mxH=Math.max(...Object.values(hc),1);
+  document.getElementById('peakDiv').innerHTML=Object.entries(hc).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([h,c])=>`
+    <div class="pkbar"><span style="width:48px;font-size:11px">${h}:00</span><div class="pk-track"><div class="pk-fill" style="width:${(c/mxH)*100}%"></div></div><span style="font-size:11px;font-weight:700;width:16px">${c}</span></div>`).join('')||'<p style="color:var(--g400);font-size:13px">No data yet</p>';
+
+  const cm={};DB.appointments.forEach(a=>{if(!cm[a.Phone])cm[a.Phone]={name:a.Name,cnt:0};cm[a.Phone].cnt++;});
+  const tc=Object.values(cm).sort((a,b)=>b.cnt-a.cnt).slice(0,5);
+  document.getElementById('topCDiv').innerHTML=tc.length?tc.map((c,i)=>`
+    <div class="tc-item"><div class="rnk ${['g','s','b','',''][i]}">${i+1}</div><div style="flex:1"><strong>${c.name}</strong><br><span style="font-size:11.5px;color:var(--g500)">${c.cnt} visit${c.cnt>1?'s':''}</span></div></div>`).join(''):'<p style="color:var(--g400);font-size:13px">No data yet</p>';
+
+  const avgD=d7.map(d=>DB.sales.filter(s=>s.Date===d).reduce((a,s)=>a+parseFloat(s.Price||0),0)).reduce((a,b)=>a+b,0)/7||0;
+  const dL=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate();
+  document.getElementById('fcastDiv').innerHTML=`
+    <div style="margin-bottom:12px"><p style="font-size:12px;color:var(--g500)">Avg Daily Revenue</p><p style="font-size:24px;font-weight:700;color:var(--p)">₹${Math.round(avgD)}</p></div>
+    <div style="margin-bottom:12px"><p style="font-size:12px;color:var(--g500)">Projected Month Total</p><p style="font-size:24px;font-weight:700;color:var(--gn)">₹${Math.round(avgD*30)}</p></div>
+    <div><p style="font-size:12px;color:var(--g500)">Est. Remaining ${dL} days</p><p style="font-size:24px;font-weight:700;color:var(--yw)">₹${Math.round(avgD*dL)}</p></div>`;
+}
+
+// ── EMPLOYEES ──────────────────────────────────────────────
+const eRev=(n)=>DB.sales.filter(s=>s.Barber===n).reduce((a,s)=>a+parseFloat(s.Price||0),0);
+const eApt=(n)=>DB.appointments.filter(a=>a.Barber===n).length;
+const eDone=(n)=>DB.appointments.filter(a=>a.Barber===n&&a.Status==='Completed').length;
+
+function renderEmps() {
+  fillBarbers();
+  const grid=document.getElementById('empGrid'),tbl=document.getElementById('empTbl');
+  if(!DB.employees.length){grid.innerHTML='<div class="no-data"><span>👥</span>No barbers added yet</div>';tbl.innerHTML='';return;}
+  grid.innerHTML=DB.employees.map(e=>`
+    <div class="emp-card">
+      <div class="emp-av">${(e.Name||'?')[0]}</div>
+      <h4>${e.Name}</h4>
+      <p class="sub">📞 ${e.Phone}</p>
+      <p class="sub" style="margin-top:2px">🎯 ${e.Specialty||'General'}</p>
+      <div class="emp-stats">
+        <div class="es"><span>${eApt(e.Name)}</span><p>Appts</p></div>
+        <div class="es"><span>${eDone(e.Name)}</span><p>Done</p></div>
+        <div class="es"><span>₹${eRev(e.Name)}</span><p>Revenue</p></div>
+        <div class="es"><span>${eApt(e.Name)?Math.round(eDone(e.Name)/eApt(e.Name)*100):0}%</span><p>Rate</p></div>
+      </div>
+      <button class="btn btn-r btn-sm" style="margin-top:10px;width:100%" onclick="delEmp('${e.ID}')">🗑️ Remove</button>
+    </div>`).join('');
+  tbl.innerHTML=DB.employees.map(e=>`<tr>
+    <td><strong>${e.Name}</strong></td><td>${e.Phone}</td><td>${e.Specialty||'-'}</td>
+    <td>${eApt(e.Name)}</td><td>${eDone(e.Name)}</td>
+    <td><strong style="color:var(--gn)">₹${eRev(e.Name)}</strong></td>
+    <td><button class="btn btn-r btn-sm" onclick="delEmp('${e.ID}')">🗑️</button></td>
+  </tr>`).join('');
+}
+
+async function saveEmp() {
+  const n=document.getElementById('empN').value.trim(),p=document.getElementById('empP').value.trim(),s=document.getElementById('empS').value.trim();
+  if(!n||!p){toast('⚠️ Name and phone required','err');return;}
+  const emp={action:'addEmployee',id:gid(),name:n,phone:p,specialty:s,createdAt:new Date().toISOString()};
+  DB.employees.push({ID:emp.id,Name:n,Phone:p,Specialty:s,CreatedAt:emp.createdAt});
+  saveLocal();closeMod('empMod');renderEmps();fillBarbers();toast('✅ Barber added!','ok');
+  document.getElementById('empN').value='';document.getElementById('empP').value='';document.getElementById('empS').value='';
+  apiPost(emp);
+}
+
+async function delEmp(id){
+  if(!confirm('Remove this barber?'))return;
+  DB.employees=DB.employees.filter(e=>e.ID!==id);
+  saveLocal();renderEmps();fillBarbers();toast('🗑️ Removed');
+  apiPost({action:'deleteEmployee',id});
+}
+
+// ── SALES ──────────────────────────────────────────────────
+function renderSalesPage(){
+  fillBarbers();
+  const t=today(),tm=t.substr(0,7);
+  const tR=DB.sales.filter(s=>s.Date===t).reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  const mR=DB.sales.filter(s=>s.Date.startsWith(tm)).reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  const tot=DB.sales.reduce((a,s)=>a+parseFloat(s.Price||0),0);
+  document.getElementById('sKPI').innerHTML=`
+    <div class="kpi grn"><div class="kpi-ic">💵</div><div class="kpi-info"><h3>₹${tR}</h3><p>Today Revenue</p></div></div>
+    <div class="kpi blu"><div class="kpi-ic">📅</div><div class="kpi-info"><h3>₹${mR}</h3><p>This Month</p></div></div>
+    <div class="kpi pur"><div class="kpi-ic">📊</div><div class="kpi-info"><h3>₹${tot}</h3><p>Total Revenue</p></div></div>
+    <div class="kpi ylw"><div class="kpi-ic">🧾</div><div class="kpi-info"><h3>${DB.sales.length}</h3><p>Sales Records</p></div></div>`;
+  renderSales();
+}
+
+function renderSales(){
+  const fd=document.getElementById('sfD')?.value||'';
+  const fb=document.getElementById('sfB')?.value||'';
+  const fl=[...DB.sales].filter(s=>(!fd||s.Date===fd)&&(!fb||s.Barber===fb)).sort((a,b)=>b.ID.localeCompare(a.ID));
+  const tb=document.getElementById('salesTbl');
+  if(!fl.length){tb.innerHTML='<tr><td colspan="7"><div class="no-data"><span>💰</span>No records found</div></td></tr>';return;}
+  const pc={Cash:'#d1fae5',UPI:'#dbeafe',Card:'#fce7f3'};
+  tb.innerHTML=fl.map((s,i)=>`<tr>
+    <td>${i+1}</td><td>${s.Service}</td><td>${s.Barber}</td><td>${fmtD(s.Date)}</td>
+    <td><span class="bdg" style="background:${pc[s.Payment]||'#f3f4f6'};color:var(--g700)">${s.Payment}</span></td>
+    <td><strong style="color:var(--gn)">₹${s.Price}</strong></td>
+    <td><button class="btn btn-r btn-sm" onclick="delSale('${s.ID}')">🗑️</button></td>
+  </tr>`).join('');
+}
+
+async function addSale(){
+  const svc=document.getElementById('sSvc').value,price=parseFloat(document.getElementById('sPrc').value);
+  const barber=document.getElementById('sEmp').value,pay=document.getElementById('sPay').value;
+  if(!barber||isNaN(price)||price<=0){toast('⚠️ Fill all fields','err');return;}
+  const sale={action:'addSale',id:gid(),aid:'',service:svc,price,barber,date:today(),payment:pay,createdAt:new Date().toISOString()};
+  DB.sales.push({ID:sale.id,AppointmentID:'',Service:svc,Price:String(price),Barber:barber,Date:today(),Payment:pay,CreatedAt:sale.createdAt});
+  saveLocal();document.getElementById('sPrc').value='';renderSalesPage();toast('💰 Sale added!','ok');
+  apiPost(sale);
+}
+
+async function delSale(id){
+  if(!confirm('Delete this sale?'))return;
+  DB.sales=DB.sales.filter(s=>s.ID!==id);
+  saveLocal();renderSalesPage();toast('🗑️ Deleted');
+  apiPost({action:'deleteSale',id});
+}
+
+function clrSF(){document.getElementById('sfD').value='';document.getElementById('sfB').value='';renderSales();}
+
+// ── START ──────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
